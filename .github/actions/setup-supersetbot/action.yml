@@ -4,7 +4,7 @@ inputs:
   from-npm:
     description: 'Install from npm instead of local setup'
     required: false
-    default: 'true' # Defaults to using the local setup
+    default: 'false' # Defaults to using the local setup
 runs:
   using: 'composite'
   steps:
@@ -25,7 +25,8 @@ runs:
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       with:
         persist-credentials: false
-        repository: apache-superset/supersetbot
+        repository: mgdis/supersetbot
+        ref: 0.5.45-mgdis.1
         path: supersetbot
 
     - name: Setup supersetbot from repo

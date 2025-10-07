@@ -5,6 +5,9 @@ on:
     branches:
       - "master"
       - "[0-9].[0-9]*"
+      - "feat/*"
+      - "fix/*"
+      - "chore/*"
   pull_request:
     branches:
       - "master"
@@ -43,7 +46,7 @@ jobs:
     steps:
       - id: set_matrix
         run: |
-          MATRIX_CONFIG=$(if [ "${{ github.event_name }}" == "pull_request" ]; then echo '["superset", "dev", "lean"]'; else echo '["superset", "dev", "lean", "py311", "py312"]'; fi)
+          MATRIX_CONFIG=$(if [ "${{ github.event_name }}" == "push" ]; then echo '["dev", "lean"]'; else echo '["superset", "dev", "lean", "py311", "py312"]'; fi)
           echo "matrix_config=${MATRIX_CONFIG}" >> $GITHUB_OUTPUT
           echo $GITHUB_OUTPUT
 
@@ -141,8 +144,8 @@ jobs:
             load_build_plan push refs/heads/master master
             extra_flags="$(scripts/docker-build-extra-flags.sh "$preset" dummy-tag)"
             command="$(docker_command "$preset" "$extra_flags" --context "$BUILD_CONTEXT" --context-ref "$BUILD_CONTEXT_REF")"
-            if ! grep -Eq -- "-t apache/superset:${expected}([[:space:]]|$)" <<<"$command"; then
-              echo "::error::preset '$preset' expected master tag apache/superset:$expected (full command: $command)"
+            if ! grep -Eq -- "-t mgdis/superset:${expected}([[:space:]]|$)" <<<"$command"; then
+              echo "::error::preset '$preset' expected master tag mgdis/superset:$expected (full command: $command)"
               exit 1
             fi
           }
@@ -194,8 +197,8 @@ jobs:
             local preset="$1" expected="$2" extra_flags command
             extra_flags="$(scripts/docker-build-extra-flags.sh "$preset" "" release)"
             command="$(docker_command "$preset" "$extra_flags" --context release --context-ref 6.1.0)"
-            if ! grep -Eq -- "-t apache/superset:${expected}([[:space:]]|$)" <<<"$command"; then
-              echo "::error::preset '$preset' expected release tag apache/superset:$expected (full command: $command)"
+            if ! grep -Eq -- "-t mgdis/superset:${expected}([[:space:]]|$)" <<<"$command"; then
+              echo "::error::preset '$preset' expected release tag mgdis/superset:$expected (full command: $command)"
               exit 1
             fi
             if grep -Fq -- "--build-arg INCLUDE_CHROMIUM=" <<<"$command"; then
@@ -233,7 +236,7 @@ jobs:
             fi
           }
           assert_build_plan push refs/heads/master master push master --push "--platform linux/arm64 --platform linux/amd64" true
-          assert_build_plan push refs/heads/7.0 7.0 push "" --load "--platform linux/amd64" ""
+          assert_build_plan push refs/heads/7.0 7.0 push "" --push "--platform linux/arm64 --platform linux/amd64" ""
           assert_build_plan pull_request refs/pull/44250/merge "" pull_request "" --load "--platform linux/amd64" ""
           # A master push publishes only while its commit is still the branch
           # tip. The second case is the delayed-A/fast-B inversion: A's change
@@ -259,9 +262,11 @@ jobs:
           assert_effective_py_ver py312 "3.12-slim-bookworm"
           assert_cache_ref py312 "3.12-slim-bookworm"
           assert_no_cache_push_for_validation py312
-          assert_master_tag superset master
+          # The MGDIS supersetbot publishes to mgdis/superset.
+          # It adds the preset to each tag, except for the lean image.
+          assert_master_tag superset master-superset
           assert_master_tag dev master-dev
-          assert_master_tag lean master-lean
+          assert_master_tag lean master
           assert_master_tag py311 master-py311
           assert_master_tag py312 master-py312
           assert_cache_push_for_master superset "3.11.14-slim-trixie"
@@ -269,9 +274,9 @@ jobs:
           assert_cache_push_for_master lean "3.11.14-slim-trixie-lean"
           assert_cache_push_for_master py311 "3.11-slim-bookworm"
           assert_cache_push_for_master py312 "3.12-slim-bookworm"
-          assert_release_tag superset "6.1.0"
+          assert_release_tag superset "6.1.0-superset"
           assert_release_tag dev "6.1.0-dev"
-          assert_release_tag lean "6.1.0-lean"
+          assert_release_tag lean "6.1.0"
           assert_release_tag py311 "6.1.0-py311"
           assert_release_tag py312 "6.1.0-py312"
           assert_release_ref_swap
@@ -308,9 +313,18 @@ jobs:
     env:
       DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USER }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
-      IMAGE_TAG: mgdis/superset:GHA-${{ matrix.build_preset }}-${{ github.run_id }}
+      DOCKERHUB_REPO: mgdis/superset
 
     steps:
+      - name: "Define Docker Image tag"
+        run: |
+          BRANCH_NAME="${{github.ref_name}}"
+          # Branch name in lowercase
+          BRANCH_NAME=$(echo "$BRANCH_NAME" | tr '[:upper:]' '[:lower:]')
+          # Replaces forbidden characters (/ . _) with a dash
+          BRANCH_NAME=$(echo "$BRANCH_NAME" | sed 's#[^a-z0-9._-]#-#g')
+          echo "IMAGE_TAG=mgdis/superset:$BRANCH_NAME-${{ matrix.build_preset }}" >> $GITHUB_ENV
+
       - name: "Checkout ${{ github.ref }} ( ${{ github.sha }} )"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -386,6 +400,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BUILD_PRESET: ${{ matrix.build_preset }}
+          DOCKERHUB_REPO: mgdis/superset
         run: |
           set -euo pipefail
           # Release branch pushes and pull requests validate the build
@@ -433,7 +448,7 @@ jobs:
       - name: Docker pull
         if: >-
           steps.publish_guard.outputs.publish == 'true' &&
-          github.event_name == 'push' && github.ref == 'refs/heads/master'
+          github.event_name == 'push'
         run: |
           for i in 1 2 3; do
             docker pull $IMAGE_TAG && break

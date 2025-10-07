@@ -31,7 +31,12 @@ if [ "$EVENT_NAME" = "push" ] && [ "$REF" = "refs/heads/master" ]; then
   PUSH_OR_LOAD="--push"
   BUILD_CONTEXT_REF="${REF_NAME:-master}"
   PUBLISH_DOCKER_CACHE="true"
-elif [ "$EVENT_NAME" = "push" ] || [ "$EVENT_NAME" = "pull_request" ]; then
+
+# MGDIS publishes an image for each pushed branch.
+elif [ "$EVENT_NAME" = "push" ]; then
+  PLATFORM_ARG="--platform linux/arm64 --platform linux/amd64"
+  PUSH_OR_LOAD="--push"
+elif [ "$EVENT_NAME" = "pull_request" ]; then
   PLATFORM_ARG="--platform linux/amd64"
   PUSH_OR_LOAD="--load"
 else
