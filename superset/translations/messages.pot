@@ -3778,6 +3778,12 @@ msgstr ""
 msgid "Column data types"
 msgstr ""
 
+msgid "Column for labels"
+msgstr ""
+
+msgid "Column for values"
+msgstr ""
+
 msgid "Column header tooltip"
 msgstr ""
 
@@ -3816,6 +3822,11 @@ msgid ""
 msgstr ""
 
 msgid "Column type"
+msgstr ""
+
+msgid ""
+"Column used for labels and values or only labels if a value is defined on"
+" 'Column for values'"
 msgstr ""
 
 msgid "Columnar upload"
@@ -7621,6 +7632,11 @@ msgid ""
 msgstr ""
 
 msgid "If table already exists"
+msgstr ""
+
+msgid ""
+"If value is specified, filtering will be done based on this value. "
+"Default value will be column name."
 msgstr ""
 
 msgid "If you delete this item, you won't be able to recover it."

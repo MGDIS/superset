@@ -27,6 +27,9 @@ export interface TargetFormInputs {
   dataset?: { value: number } | number;
   datasourceType?: DatasourceType;
   column?: string;
+
+  // Only native filters set this column, which gives the filter values.
+  columnValue?: string;
 }
 
 /**
@@ -59,6 +62,9 @@ export function buildNativeFilterTarget(
 
   if (formInputs.dataset != null && formInputs.column) {
     target.column = { name: formInputs.column };
+    if (formInputs.columnValue) {
+      target.column.columnValue = formInputs.columnValue;
+    }
   }
 
   return target;

@@ -62,6 +62,7 @@ export const getFormData = ({
   type,
   dashboardId,
   id,
+  columnValue = '',
 }: (Partial<Filter> | Partial<ChartCustomization>) & {
   dashboardId: number;
   datasetId?: number;
@@ -73,11 +74,13 @@ export const getFormData = ({
   sortMetric?: string | null;
   granularity_sqla?: string;
   time_grains?: string[];
+  columnValue?: string;
 }): Partial<QueryFormData> => {
   const otherProps: {
     datasource?: string;
     groupby?: string[];
     sortMetric?: string;
+    columnValue?: string;
   } = {};
   if (datasetId) {
     const dsType = datasourceType || DatasourceType.Table;
@@ -88,6 +91,10 @@ export const getFormData = ({
   }
   if (sortMetric) {
     otherProps.sortMetric = sortMetric;
+  }
+
+  if (columnValue) {
+    otherProps.columnValue = columnValue;
   }
 
   const vizType = filterType;
