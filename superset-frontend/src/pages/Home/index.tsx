@@ -152,6 +152,7 @@ export const LoadingCards = ({ cover }: LoadingProps) => (
 function Welcome({ user, addDangerToast }: WelcomeProps) {
   const isNotMobile = !useIsMobile();
   const canReadSavedQueries = userHasPermission(user, 'SavedQuery', 'can_read');
+  const canEditChart = userHasPermission(user, 'Chart', 'can_write');
   const userid = user.userId;
   const id = userid!.toString(); // confident that user is not a guest user
   const params = rison.encode({ page_size: 24, distinct: false });
@@ -402,7 +403,7 @@ function Welcome({ user, addDangerToast }: WelcomeProps) {
                     ),
                 },
                 // Hide Charts and Saved queries on mobile - consumption-only mode
-                ...(isNotMobile
+                ...(isNotMobile && canEditChart
                   ? [
                       {
                         key: 'charts',
