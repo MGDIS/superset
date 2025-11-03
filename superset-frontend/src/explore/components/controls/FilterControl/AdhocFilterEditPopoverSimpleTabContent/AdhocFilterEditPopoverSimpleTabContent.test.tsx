@@ -1040,7 +1040,7 @@ const setupWithFilterValuesResponse = (response: unknown) => {
     datasource: {
       ...TestDataset,
       columns: [{ column_name: 'value', type: 'VARCHAR', id: 3 }],
-      filter_select: true,
+      filter_select_enabled: true,
     },
     partitionColumn: 'test',
     validHandler,
@@ -1149,7 +1149,7 @@ test('can remove a value that was saved earlier', async () => {
         datasource: {
           ...TestDataset,
           columns: [{ column_name: 'value', type: 'VARCHAR', id: 3 }],
-          filter_select: true,
+          filter_select_enabled: true,
         },
         partitionColumn: 'test',
         validHandler,

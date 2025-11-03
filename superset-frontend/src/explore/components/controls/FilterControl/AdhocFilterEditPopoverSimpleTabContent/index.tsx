@@ -503,7 +503,7 @@ const AdhocFilterEditPopoverSimpleTabContent: FC<Props> = props => {
 
   const canSuggestComparatorValues = Boolean(
     subjectString &&
-    props.datasource?.filter_select &&
+    props.datasource?.filter_select_enabled &&
     props.adhocFilter.clause !== Clauses.Having,
   );
 
