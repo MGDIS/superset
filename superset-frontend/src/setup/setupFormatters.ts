@@ -33,6 +33,7 @@ import {
   createLengthFormatter,
   createThroughputFormatter,
   FormatLocaleDefinition,
+  SmartDateFormat,
 } from '@superset-ui/core';
 import { TimeLocaleDefinition } from 'd3-time-format';
 
@@ -40,6 +41,7 @@ export default function setupFormatters(
   d3NumberFormat: Partial<FormatLocaleDefinition>,
   d3TimeFormat: Partial<TimeLocaleDefinition>,
   locale: string,
+  smartDateFormat?: SmartDateFormat,
 ) {
   // Resolve the default currency symbol position (prefix/suffix) according to
   // the deployment locale's conventions when a chart leaves it unset.
@@ -129,15 +131,21 @@ export default function setupFormatters(
     .setD3Format(d3TimeFormat)
     .registerValue(
       SMART_DATE_ID,
-      createSmartDateFormatter(timeFormatterRegistry.d3Format),
+      createSmartDateFormatter(timeFormatterRegistry.d3Format, smartDateFormat),
     )
     .registerValue(
       SMART_DATE_VERBOSE_ID,
-      createSmartDateVerboseFormatter(timeFormatterRegistry.d3Format),
+      createSmartDateVerboseFormatter(
+        timeFormatterRegistry.d3Format,
+        smartDateFormat,
+      ),
     )
     .registerValue(
       SMART_DATE_DETAILED_ID,
-      createSmartDateDetailedFormatter(timeFormatterRegistry.d3Format),
+      createSmartDateDetailedFormatter(
+        timeFormatterRegistry.d3Format,
+        smartDateFormat,
+      ),
     )
     .setDefaultKey(SMART_DATE_ID);
 }

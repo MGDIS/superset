@@ -87,6 +87,7 @@ const bootstrapData = (
     extra_sequential_color_schemes: [],
     feature_flags: featureFlags,
     locale,
+    smart_date_format: {},
   },
   user: {
     isActive: false,
@@ -108,7 +109,7 @@ test('passes bootstrap locale to setupFormatters', async () => {
 
   await runPreamble();
 
-  expect(mockSetupFormatters).toHaveBeenCalledWith({}, {}, 'pt_BR');
+  expect(mockSetupFormatters).toHaveBeenCalledWith({}, {}, 'pt_BR', undefined);
 });
 
 test('falls back to en when passing locale to setupFormatters', async () => {
@@ -116,7 +117,7 @@ test('falls back to en when passing locale to setupFormatters', async () => {
 
   await runPreamble();
 
-  expect(mockSetupFormatters).toHaveBeenCalledWith({}, {}, 'en');
+  expect(mockSetupFormatters).toHaveBeenCalledWith({}, {}, 'en', undefined);
 });
 
 // --- language pack loading semantics (issues #35330, PR #41780) -----------

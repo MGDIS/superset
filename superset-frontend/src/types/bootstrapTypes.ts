@@ -30,6 +30,7 @@ import type {
   FormatLocaleDefinition,
   JsonObject,
   SequentialSchemeConfig,
+  SmartDateFormat,
 } from '@superset-ui/core';
 
 import {
@@ -176,6 +177,9 @@ export interface CommonBootstrapData {
   pdf_compression_level: 'NONE' | 'FAST' | 'MEDIUM' | 'SLOW';
   user_subject_id?: number;
   user_subjects?: number[];
+  smart_date_format: {
+    [x: string]: SmartDateFormat;
+  };
 }
 
 export interface BootstrapData {
