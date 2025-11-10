@@ -226,6 +226,8 @@ class TagDAO(BaseDAO[Tag]):
                 if tagged_object.object_type == ObjectType.query
             ]
             if tagged_queries:
+                from superset.subjects.utils import get_user_subject
+
                 results.extend(
                     {
                         "id": obj.id,
@@ -233,10 +235,16 @@ class TagDAO(BaseDAO[Tag]):
                         "name": obj.label,
                         "url": obj.url(),
                         "changed_on": obj.changed_on,
-                        "created_by": obj.created_by_fk,
+                        "created_by": obj.created_by,
                         "creator": obj.creator(),
                         "tags": obj.tags,
-                        "editors": [],
+                        # A saved query has no editors.
+                        # Show its creator as the editor.
+                        "editors": [
+                            subject
+                            for subject in [get_user_subject(obj.created_by_fk)]
+                            if subject is not None
+                        ],
                     }
                     for obj in SavedQueryDAO.find_by_ids(tagged_queries)
                 )
