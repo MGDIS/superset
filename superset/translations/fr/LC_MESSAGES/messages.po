@@ -10032,7 +10032,7 @@ msgstr ""
 
 #, python-format
 msgid "Modified %s"
-msgstr "%s modifié"
+msgstr "Modifié %s"
 
 #, python-format
 msgid "Modified 1 column in the virtual dataset"
@@ -18541,7 +18541,7 @@ msgstr "Consulté"
 
 #, python-format
 msgid "Viewed %s"
-msgstr "%s consultés"
+msgstr "Consulté %s"
 
 msgid "Viewer"
 msgstr "Lecteur"
