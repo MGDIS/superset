@@ -25,6 +25,7 @@ from flask import g  # noqa: F401
 from superset import db, security_manager
 from superset.commands.chart.create import CreateChartCommand
 from superset.commands.chart.exceptions import (
+    ChartAccessDeniedError,
     ChartForbiddenError,
     ChartNotFoundError,
     DashboardsForbiddenError,
@@ -942,3 +943,21 @@ class TestFavoriteChartCommand(SupersetTestCase):
             finally:
                 if example_chart.datasource:
                     self.revoke_role_access_to_table("Gamma", example_chart.datasource)
+
+    @pytest.mark.usefixtures("load_energy_table_with_slice")
+    @patch("superset.daos.base.BaseDAO.find_by_id")
+    def test_fave_unfave_chart_command_forbidden(self, mock_find_by_id):
+        """Test that faving / unfaving raises an exception for a chart the user doesn't have access to"""  # noqa: E501
+        with self.client.application.test_request_context():
+            example_chart = db.session.query(Slice).all()[0]
+            mock_find_by_id.return_value = example_chart
+
+            # Assert that the chart exists
+            assert example_chart is not None
+
+            with override_user(security_manager.find_user("gamma")):
+                with self.assertRaises(ChartAccessDeniedError):  # noqa: PT027
+                    AddFavoriteChartCommand(example_chart.id).run()
+
+                with self.assertRaises(ChartAccessDeniedError):  # noqa: PT027
+                    DelFavoriteChartCommand(example_chart.id).run()
