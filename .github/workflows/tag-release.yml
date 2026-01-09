@@ -55,7 +55,7 @@ jobs:
       contents: write
     strategy:
       matrix:
-        build_preset: ["superset", "dev", "lean", "py311", "py312"]
+        build_preset: ["lean", "websocket", "dockerize"]
       fail-fast: false
     steps:
       - name: "Checkout ${{ github.ref }} ( ${{ github.sha }} )"
@@ -63,7 +63,10 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-          ref: master
+          # MGDIS - Do not check out master.
+          # In the MGDIS fork, master is a copy of the upstream branch.
+          # Its setup-supersetbot action installs the upstream supersetbot,
+          # which publishes to apache/superset.
 
       - name: Preserve Docker flags helper
         shell: bash
@@ -92,6 +95,7 @@ jobs:
           DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USER }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DOCKERHUB_REPO: mgdis/superset
           BUILD_PRESET: ${{ matrix.build_preset }}
           INPUT_RELEASE: ${{ github.event.inputs.release }}
           INPUT_FORCE_LATEST: ${{ github.event.inputs.force-latest }}
@@ -127,42 +131,43 @@ jobs:
           # Returning to master to support closing setup-supersetbot
           git checkout master
 
-  update-prs-with-release-info:
-    needs: config
-    if: needs.config.outputs.has-secrets
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - name: "Checkout ${{ github.ref }} ( ${{ github.sha }} )"
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
-      - name: Use Node.js 20
-        # zizmor: ignore[cache-poisoning] - node only runs the supersetbot CLI; no dependency cache is enabled
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 20
-          package-manager-cache: false
-
-      - name: Setup supersetbot
-        uses: $/.github/actions/setup-supersetbot/
-
-      - name: Label the PRs with the right release-related labels
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          INPUT_RELEASE: ${{ github.event.inputs.release }}
-          GITHUB_EVENT_RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
-        run: |
-          export GITHUB_ACTOR=""
-          git fetch --all --tags
-          git checkout master
-          RELEASE="${GITHUB_EVENT_RELEASE_TAG_NAME}"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            # in the case of a manually-triggered run, read release from input
-            RELEASE="${INPUT_RELEASE}"
-          fi
-          supersetbot release-label $RELEASE
+# MGDIS disable job for the moment because incompatible with MGDIS fork of Superset
+#  update-prs-with-release-info:
+#    needs: config
+#    if: needs.config.outputs.has-secrets
+#    runs-on: ubuntu-26.04
+#    permissions:
+#      contents: read
+#      pull-requests: write
+#    steps:
+#      - name: "Checkout ${{ github.ref }} ( ${{ github.sha }} )"
+#        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+#        with:
+#          persist-credentials: false
+#          fetch-depth: 0
+#
+#      - name: Use Node.js 20
+#        # zizmor: ignore[cache-poisoning] - node only runs the supersetbot CLI; no dependency cache is enabled
+#        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+#        with:
+#          node-version: 20
+#          package-manager-cache: false
+#
+#      - name: Setup supersetbot
+#        uses: $/.github/actions/setup-supersetbot/
+#
+#      - name: Label the PRs with the right release-related labels
+#        env:
+#          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+#          INPUT_RELEASE: ${{ github.event.inputs.release }}
+#          GITHUB_EVENT_RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
+#        run: |
+#          export GITHUB_ACTOR=""
+#          git fetch --all --tags
+#          git checkout master
+#          RELEASE="${GITHUB_EVENT_RELEASE_TAG_NAME}"
+#          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+#            # in the case of a manually-triggered run, read release from input
+#            RELEASE="${INPUT_RELEASE}"
+#          fi
+#          supersetbot release-label $RELEASE
