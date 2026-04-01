@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any, TYPE_CHECKING
 
 from flask import current_app as app, g, has_app_context
@@ -214,3 +215,17 @@ def apply_mariadb_ddl_fix() -> None:
         return text
 
     compiler.DDLCompiler.visit_create_sequence = patched_visit_create_sequence
+
+
+def parse_resource(resource_name: str) -> list[str]:
+    """
+    Parses a resource string looking like "[database].[catalog].[schema]" or
+    "[database].[schema]" and returns a list of its components.
+    Handles dots in any part.
+    """
+    if not resource_name:
+        return []
+
+    # Regex to match components within square brackets
+    pattern = r"\[(.*?)\]"
+    return re.findall(pattern, resource_name)

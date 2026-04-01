@@ -26,7 +26,11 @@ from sqlalchemy.schema import CreateSequence
 from sqlalchemy.sql.compiler import DDLCompiler
 
 from superset.exceptions import SupersetErrorException
-from superset.utils.database import apply_mariadb_ddl_fix, find_user_for_impersonation
+from superset.utils.database import (
+    apply_mariadb_ddl_fix,
+    find_user_for_impersonation,
+    parse_resource,
+)
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -159,3 +163,13 @@ def test_find_user_for_impersonation_unknown_login(mocker: MockerFixture) -> Non
 
     assert find_user_for_impersonation("nobody") is None
     find_user.assert_called_once_with(username="nobody")
+
+
+def test_parse_resource():
+    assert parse_resource("[db].[catalog].[schema]") == ["db", "catalog", "schema"]
+    assert parse_resource("[db].[schema]") == ["db", "schema"]
+    assert parse_resource("[db.with.dots].[catalog.with.dots].[schema.with.dots]") == [
+        "db.with.dots",
+        "catalog.with.dots",
+        "schema.with.dots",
+    ]
