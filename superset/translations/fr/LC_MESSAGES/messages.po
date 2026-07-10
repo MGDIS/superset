@@ -1899,6 +1899,8 @@ msgstr ""
 
 msgid "Also overwrite all assets (charts, datasets and databases)"
 msgstr ""
+"Remplacer aussi tous les éléments liés (graphiques, jeux de données et "
+"bases de données)"
 
 msgid "Altered"
 msgstr "Modifié"

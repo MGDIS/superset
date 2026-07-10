@@ -172,7 +172,9 @@ def test_import_dashboards_versioned_export(import_dashboards_command, app_conte
 
     assert response.exit_code == 0
     expected_contents = {"dashboards.json": '{"hello": "world"}'}
-    import_dashboards_command.assert_called_with(expected_contents, overwrite=True)
+    import_dashboards_command.assert_called_with(
+        expected_contents, overwrite=True, overwrite_all=False
+    )
 
     # write ZIP file
     with ZipFile("dashboards.zip", "w") as bundle:
@@ -187,7 +189,35 @@ def test_import_dashboards_versioned_export(import_dashboards_command, app_conte
 
     assert response.exit_code == 0
     expected_contents = {"dashboard.yaml": "hello: world"}
-    import_dashboards_command.assert_called_with(expected_contents, overwrite=True)
+    import_dashboards_command.assert_called_with(
+        expected_contents, overwrite=True, overwrite_all=False
+    )
+
+
+@mock.patch("superset.commands.dashboard.importers.dispatcher.ImportDashboardsCommand")
+def test_import_dashboards_overwrite_all(import_dashboards_command, app_context, fs):
+    """
+    Test that --overwrite-all also overwrites the charts, datasets and databases.
+    """
+    # pylint: disable=reimported, redefined-outer-name
+    import superset.cli.importexport  # noqa: F811
+
+    importlib.reload(superset.cli.importexport)
+
+    with open("dashboards.json", "w") as fp:
+        fp.write('{"hello": "world"}')
+
+    runner = current_app.test_cli_runner()
+    response = runner.invoke(
+        superset.cli.importexport.import_dashboards,
+        ("-p", "dashboards.json", "-u", "admin", "--overwrite-all"),
+    )
+
+    assert response.exit_code == 0
+    expected_contents = {"dashboards.json": '{"hello": "world"}'}
+    import_dashboards_command.assert_called_with(
+        expected_contents, overwrite=True, overwrite_all=True
+    )
 
 
 @mock.patch(
