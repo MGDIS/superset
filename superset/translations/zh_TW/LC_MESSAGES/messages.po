@@ -1218,6 +1218,9 @@ msgstr ""
 "一個軟刪除的資料集 (uuid %(uuid)s) 已引用此資料表。請在上傳前透過 POST "
 "/api/v1/dataset/%(uuid)s/restore 進行還原，或上傳至不同的資料表名稱。"
 
+msgid "A tag with this name already exists"
+msgstr ""
+
 msgid "A timeout occurred while executing the query."
 msgstr "查詢超時。"
 
@@ -7475,6 +7478,9 @@ msgstr "順序"
 
 msgid "Error"
 msgstr "錯誤"
+
+msgid "Error Creating Tag"
+msgstr ""
 
 #, fuzzy
 msgid "Error Fetching Tagged Objects"

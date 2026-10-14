@@ -1191,6 +1191,9 @@ msgstr ""
 "tabela. Restaure-o via POST /api/v1/dataset/%(uuid)s/restore antes de "
 "fazer o upload, ou faça o upload para um nome de tabela diferente."
 
+msgid "A tag with this name already exists"
+msgstr ""
+
 msgid "A timeout occurred while executing the query."
 msgstr "Ocorreu um tempo limite durante a execução da consulta."
 
@@ -7422,6 +7425,9 @@ msgstr "Sequencial"
 
 msgid "Error"
 msgstr "Erro"
+
+msgid "Error Creating Tag"
+msgstr ""
 
 #, fuzzy
 msgid "Error Fetching Tagged Objects"

@@ -1221,6 +1221,9 @@ msgstr ""
 "/api/v1/dataset/%(uuid)s/restore перед завантаженням або завантажте до "
 "таблиці з іншою назвою."
 
+msgid "A tag with this name already exists"
+msgstr ""
+
 msgid "A timeout occurred while executing the query."
 msgstr "Запит не встиг виконатися у відведений час."
 
@@ -6899,6 +6902,9 @@ msgstr "Дорівнює"
 
 msgid "Error"
 msgstr "Помилка"
+
+msgid "Error Creating Tag"
+msgstr ""
 
 msgid "Error Fetching Tagged Objects"
 msgstr "Помилка отримання об'єктів з тегами"

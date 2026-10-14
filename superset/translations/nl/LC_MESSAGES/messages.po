@@ -1209,6 +1209,9 @@ msgstr ""
 "tabel. Herstel deze via POST /api/v1/dataset/%(uuid)s/restore vóór het "
 "uploaden, of upload naar een andere tabelnaam."
 
+msgid "A tag with this name already exists"
+msgstr ""
+
 msgid "A timeout occurred while executing the query."
 msgstr "Er is een time-out opgetreden tijdens het uitvoeren van de query."
 
@@ -7448,6 +7451,9 @@ msgstr "Sequentieel"
 
 msgid "Error"
 msgstr "Fout"
+
+msgid "Error Creating Tag"
+msgstr ""
 
 msgid "Error Fetching Tagged Objects"
 msgstr "Fout bij ophalen van getagde objecten"

@@ -1200,6 +1200,9 @@ msgstr ""
 " wieder her, bevor Sie hochladen, oder laden Sie in eine Tabelle mit "
 "anderem Namen hoch."
 
+msgid "A tag with this name already exists"
+msgstr ""
+
 msgid "A timeout occurred while executing the query."
 msgstr "Beim Ausführen der Abfrage ist ein Timeout aufgetreten."
 
@@ -6999,6 +7002,9 @@ msgstr "Gleich"
 
 msgid "Error"
 msgstr "Fehler"
+
+msgid "Error Creating Tag"
+msgstr ""
 
 msgid "Error Fetching Tagged Objects"
 msgstr "Fehler beim Abrufen von getaggten Objekten"

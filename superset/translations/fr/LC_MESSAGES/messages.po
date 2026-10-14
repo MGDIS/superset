@@ -1169,6 +1169,9 @@ msgstr ""
 "déjà cette table. Restaurez-le via POST /api/v1/dataset/%(uuid)s/restore "
 "avant de téléverser, ou téléversez vers un nom de table différent."
 
+msgid "A tag with this name already exists"
+msgstr "Une étiquette portant ce nom existe déjà"
+
 msgid "A timeout occurred while executing the query."
 msgstr "Un dépassement de délai s'est produit lors de l'exécution de la requête."
 
@@ -6971,6 +6974,9 @@ msgstr "Égal à"
 
 msgid "Error"
 msgstr "Erreur"
+
+msgid "Error Creating Tag"
+msgstr "Erreur lors de la création de l'étiquette"
 
 msgid "Error Fetching Tagged Objects"
 msgstr "Erreur lors de la récupération des objets étiquetés"

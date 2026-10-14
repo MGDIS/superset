@@ -33,6 +33,11 @@ class TagInvalidError(CommandInvalidError):
     message = _("Tag parameters are invalid.")
 
 
+class TagNameExistsValidationError(ValidationError):
+    def __init__(self) -> None:
+        super().__init__([_("A tag with this name already exists")], field_name="name")
+
+
 class TagCreateFailedError(CreateFailedError):
     message = _("Tag could not be created.")
 

@@ -422,3 +422,43 @@ def test_update_command_empty_objects_to_tag_only_removes_accessible(
     }
     assert (ObjectType.dashboard, dashboard.id) in remaining
     assert (ObjectType.chart, chart.id) not in remaining
+
+
+def test_update_command_existing_name_rejected(
+    session_with_data: Session, mocker: MockerFixture
+):
+    from superset.commands.tag.exceptions import TagInvalidError
+    from superset.commands.tag.update import UpdateTagCommand
+    from superset.daos.tag import TagDAO
+    from superset.tags.models import Tag
+
+    db.session.add(Tag(name="other_name", description="other_description"))
+    db.session.commit()
+    tag_to_update = TagDAO.find_by_name("test_name")
+
+    with pytest.raises(TagInvalidError) as excinfo:
+        UpdateTagCommand(
+            tag_to_update.id,
+            {"name": "other_name", "description": "new_description"},
+        ).run()
+
+    assert excinfo.value.normalized_messages() == {
+        "name": ["A tag with this name already exists"]
+    }
+    assert TagDAO.find_by_name("test_name").description == "test_description"
+
+
+def test_update_command_keeps_name_with_string_id(
+    session_with_data: Session, mocker: MockerFixture
+):
+    from superset.commands.tag.update import UpdateTagCommand
+    from superset.daos.tag import TagDAO
+
+    tag_to_update = TagDAO.find_by_name("test_name")
+
+    UpdateTagCommand(
+        str(tag_to_update.id),  # type: ignore
+        {"name": "test_name", "description": "new_description"},
+    ).run()
+
+    assert TagDAO.find_by_name("test_name").description == "new_description"

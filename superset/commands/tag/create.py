@@ -22,7 +22,11 @@ from jinja2.exceptions import TemplateError
 
 from superset import security_manager
 from superset.commands.base import BaseCommand, CreateMixin
-from superset.commands.tag.exceptions import TagCreateFailedError, TagInvalidError
+from superset.commands.tag.exceptions import (
+    TagCreateFailedError,
+    TagInvalidError,
+    TagNameExistsValidationError,
+)
 from superset.commands.tag.utils import to_object_model, to_object_type
 from superset.commands.utils import current_user_can_modify_object
 from superset.daos.tag import TagDAO
@@ -134,19 +138,25 @@ class CreateCustomTagWithRelationshipsCommand(CreateMixin, BaseCommand):
     def run(self) -> tuple[set[tuple[str, int]], set[tuple[str, int]]]:
         self.validate()
 
-        tag_name = self._properties["name"]
-        tag = TagDAO.get_by_name(tag_name.strip(), TagType.custom)
+        tag_name = self._properties["name"].strip()
+        is_new_tag = TagDAO.find_by_name(tag_name) is None
+        tag = TagDAO.get_by_name(tag_name, TagType.custom)
         TagDAO.create_tag_relationship(
             objects_to_tag=self._properties.get("objects_to_tag", []),
             tag=tag,
             bulk_create=self._bulk_create,
         )
 
-        tag.description = self._properties.get("description", "")
+        if is_new_tag:
+            tag.description = self._properties.get("description", "")
         return set(self._properties["objects_to_tag"]), self._skipped_tagged_objects
 
     def validate(self) -> None:
-        exceptions = []
+        exceptions: list[TagNameExistsValidationError | TagInvalidError] = []
+        if not self._bulk_create and TagDAO.find_by_name(
+            self._properties["name"].strip()
+        ):
+            exceptions.append(TagNameExistsValidationError())
         objects_to_tag = set(self._properties.get("objects_to_tag", []))
 
         for obj_type, obj_id in objects_to_tag:

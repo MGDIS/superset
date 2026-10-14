@@ -1180,6 +1180,9 @@ msgstr ""
 "/api/v1/dataset/%(uuid)s/restore antes de cargar, o cargue con un nombre "
 "de tabla diferente."
 
+msgid "A tag with this name already exists"
+msgstr ""
+
 msgid "A timeout occurred while executing the query."
 msgstr "Se ha agotado el tiempo de espera al ejecutar la consulta."
 
@@ -7161,6 +7164,9 @@ msgstr "Igual a"
 
 msgid "Error"
 msgstr "Error"
+
+msgid "Error Creating Tag"
+msgstr ""
 
 msgid "Error Fetching Tagged Objects"
 msgstr "Error al recuperar objetos etiquetados"

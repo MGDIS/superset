@@ -1070,6 +1070,9 @@ msgstr ""
 "論理削除されたデータセット（uuid %(uuid)s）が、すでにこのテーブルを参照しています。アップロードする前に、POST "
 "/api/v1/dataset/%(uuid)s/restore を使用して復元するか、別のテーブル名にアップロードしてください。"
 
+msgid "A tag with this name already exists"
+msgstr ""
+
 msgid "A timeout occurred while executing the query."
 msgstr "クエリの実行中にタイムアウトが発生しました。"
 
@@ -6326,6 +6329,9 @@ msgstr "等しい (＝)"
 
 msgid "Error"
 msgstr "エラー"
+
+msgid "Error Creating Tag"
+msgstr ""
 
 msgid "Error Fetching Tagged Objects"
 msgstr "タグ付けされたオブジェクトの取得エラー"

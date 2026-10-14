@@ -1526,6 +1526,9 @@ msgstr ""
 "소프트 삭제된 데이터셋(uuid %(uuid)s)이 이미 이 테이블을 참조하고 있습니다. 업로드하기 전에 POST "
 "/api/v1/dataset/%(uuid)s/restore를 통해 복원하거나, 다른 테이블 이름으로 업로드하세요."
 
+msgid "A tag with this name already exists"
+msgstr ""
+
 # Machine-translated via backfill_po.py (claude-sonnet-4-6) [refs: ar, ca, cs,
 # de, es, fa, fr, ja, lv, mi, nl, pl, pt_BR, ro, ru, sk, sl, sr, sr_Latn, tr,
 # uk, zh, zh_TW]
@@ -10099,6 +10102,9 @@ msgid "Equals"
 msgstr "같음"
 
 msgid "Error"
+msgstr ""
+
+msgid "Error Creating Tag"
 msgstr ""
 
 #, fuzzy
