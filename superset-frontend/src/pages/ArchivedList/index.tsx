@@ -52,11 +52,10 @@ import {
   type PurgeImpactResponse,
 } from './types';
 import { ArchivedDatasetPurgeModal } from './ArchivedDatasetPurgeModal';
+import { PAGE_SIZE } from 'src/views/CRUD/constants';
 
 /** Cell props shape shared by the column renderers below. */
 type ArchivedCell = { row: { original: ArchivedItem } };
-
-const PAGE_SIZE = 25;
 
 const TypeSelectRow = styled.div`
   ${({ theme }) => `

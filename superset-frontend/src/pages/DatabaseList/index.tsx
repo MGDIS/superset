@@ -78,6 +78,7 @@ import {
   databaseLabelLower,
   databasesLabel,
 } from 'src/features/semanticLayers/label';
+import { PAGE_SIZE } from 'src/views/CRUD/constants';
 
 const extensionsRegistry = getExtensionsRegistry();
 const DatabaseDeleteRelatedExtension = extensionsRegistry.get(
@@ -87,7 +88,6 @@ const dbConfigExtraExtension = extensionsRegistry.get(
   'databaseconnection.extraOption',
 );
 
-const PAGE_SIZE = 25;
 const SEMANTIC_LAYERS_FLAG = 'SEMANTIC_LAYERS' as FeatureFlag;
 
 type ConnectionItem = DatabaseObject & {

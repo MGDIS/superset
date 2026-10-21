@@ -66,8 +66,7 @@ import {
 import { isUserAdmin } from 'src/dashboard/util/permissionUtils';
 import getBootstrapData from 'src/utils/getBootstrapData';
 import type { RootState } from 'src/views/store';
-
-const PAGE_SIZE = 25;
+import { PAGE_SIZE } from 'src/views/CRUD/constants';
 
 /**
  * Typed cell props for react-table columns.

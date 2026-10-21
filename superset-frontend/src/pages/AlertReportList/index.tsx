@@ -67,10 +67,9 @@ import { QueryObjectColumns } from 'src/views/CRUD/types';
 import { Icons } from '@superset-ui/core/components/Icons';
 import { WIDER_DROPDOWN_WIDTH } from 'src/components/ListView/utils';
 import getBootstrapData from 'src/utils/getBootstrapData';
+import { PAGE_SIZE } from 'src/views/CRUD/constants';
 
 const extensionsRegistry = getExtensionsRegistry();
-
-const PAGE_SIZE = 25;
 
 const AlertStateLabel: Record<AlertState, string> = {
   [AlertState.Success]: t('Success'),

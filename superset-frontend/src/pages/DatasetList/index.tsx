@@ -89,7 +89,6 @@ import WarningIconWithTooltip from '@superset-ui/core/components/WarningIconWith
 import { findPermission } from 'src/utils/findPermission';
 import { isUserEditorOrAdmin } from 'src/dashboard/util/permissionUtils';
 import {
-  PAGE_SIZE,
   SORT_BY,
   PASSWORDS_NEEDED_MESSAGE,
   CONFIRM_OVERWRITE_MESSAGE,
@@ -113,6 +112,7 @@ import type {
   UserWithPermissionsAndRoles,
 } from 'src/types/bootstrapTypes';
 import type User from 'src/types/User';
+import { PAGE_SIZE } from 'src/views/CRUD/constants';
 
 // Keep saved Default URLs compatible with the prefix-free SPA route.
 const normalizeLegacyDashboardUrl = (url: string) =>

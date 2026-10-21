@@ -95,6 +95,7 @@ import { datasetLabel } from 'src/features/semanticLayers/label';
 import { fetchDatasourceList } from 'src/features/datasets/fetchDatasourceList';
 import { isUserEditorOrAdmin } from 'src/dashboard/util/permissionUtils';
 import type { CellProps } from 'react-table';
+import { PAGE_SIZE } from 'src/views/CRUD/constants';
 
 const FlexRowContainer = styled.div`
   align-items: center;
@@ -114,7 +115,6 @@ const FlexRowContainer = styled.div`
   }
 `;
 
-const PAGE_SIZE = 25;
 // How many blocking alerts/reports the archive modal previews before the
 // "... and N more" overflow line (dataset-modal parity).
 const BLOCKING_REPORTS_PREVIEW_SIZE = 10;
