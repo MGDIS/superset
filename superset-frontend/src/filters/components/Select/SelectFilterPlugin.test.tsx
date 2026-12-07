@@ -17,13 +17,24 @@
  * under the License.
  */
 import userEvent from '@testing-library/user-event';
-import { AppSection } from '@superset-ui/core';
-import { render, screen } from 'spec/helpers/testing-library';
+import {
+  AdhocFilter,
+  AppSection,
+  logging,
+  NativeFilterType,
+} from '@superset-ui/core';
+import { render, screen, waitFor } from 'spec/helpers/testing-library';
 import { NULL_STRING } from 'src/utils/common';
+import { getChartDataRequest } from 'src/components/Chart/chartAction';
+import { getFormData } from 'src/dashboard/components/nativeFilters/utils';
 import SelectFilterPlugin from './SelectFilterPlugin';
 import transformProps from './transformProps';
 
 jest.useFakeTimers();
+
+jest.mock('src/components/Chart/chartAction', () => ({
+  getChartDataRequest: jest.fn(),
+}));
 
 const selectMultipleProps = {
   formData: {
@@ -259,5 +270,86 @@ describe('SelectFilterPlugin', () => {
     expect(await screen.findByRole('combobox')).toBeInTheDocument();
     await userEvent.type(screen.getByRole('combobox'), '1');
     expect(screen.queryByLabelText(String(bigValue))).toBeInTheDocument();
+  });
+
+  describe('when the value column differs from the label column', () => {
+    const adhocFilters: AdhocFilter[] = [
+      { clause: 'WHERE', expressionType: 'SQL', sqlExpression: 'num > 10' },
+    ];
+    const rawFormData = getFormData({
+      datasetId: 3,
+      groupby: 'gender',
+      adhoc_filters: adhocFilters,
+      type: NativeFilterType.NativeFilter,
+      dashboardId: 7,
+      id: 'NATIVE_FILTER-1',
+      columnValue: 'gender_code',
+    });
+    const renderWithValueColumn = () =>
+      render(
+        // @ts-ignore
+        <SelectFilterPlugin
+          // @ts-ignore
+          {...transformProps({
+            ...selectMultipleProps,
+            formData: {
+              ...selectMultipleProps.formData,
+              columnValue: 'gender_code',
+            },
+            rawFormData,
+          })}
+          setDataMask={setDataMask}
+        />,
+      );
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    test('should request the values with the snake_case form data of the filter', async () => {
+      (getChartDataRequest as jest.Mock).mockResolvedValue({
+        json: { result: [{ data: [{ gender_code: 'B' }] }] },
+      });
+
+      renderWithValueColumn();
+
+      expect(getChartDataRequest).toHaveBeenCalledWith({
+        formData: expect.objectContaining({
+          type: 'NATIVE_FILTER',
+          dashboardId: 7,
+          native_filter_id: 'NATIVE_FILTER-1',
+          adhoc_filters: adhocFilters,
+          groupby: ['gender_code'],
+          extra_form_data: {
+            filters: [{ col: 'gender', op: 'IN', val: ['boy'] }],
+          },
+        }),
+        force: true,
+      });
+      await waitFor(() =>
+        expect(setDataMask).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            extraFormData: {
+              filters: [{ col: 'gender_code', op: 'IN', val: ['B'] }],
+            },
+          }),
+        ),
+      );
+    });
+
+    test('should log the error when the values request fails', async () => {
+      const error = new Error('Forbidden');
+      (getChartDataRequest as jest.Mock).mockRejectedValue(error);
+      const loggingError = jest.spyOn(logging, 'error').mockImplementation();
+
+      renderWithValueColumn();
+
+      await waitFor(() =>
+        expect(loggingError).toHaveBeenCalledWith(
+          'Unable to fetch the values of the filter value column',
+          error,
+        ),
+      );
+    });
   });
 });

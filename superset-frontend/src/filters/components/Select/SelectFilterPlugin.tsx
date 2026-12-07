@@ -27,6 +27,7 @@ import {
   getColumnLabel,
   JsonObject,
   finestTemporalGrainFormatter,
+  logging,
   t,
   tn,
   ChartDataResponseResult,
@@ -88,6 +89,7 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
     data,
     filterState,
     formData,
+    rawFormData,
     height,
     isRefreshing,
     width,
@@ -172,7 +174,8 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
 
       if (filterByColumnValue) {
         const fd = {
-          ...cloneDeep(formData),
+          // The backend expects snake_case keys (native_filter_id, adhoc_filters...)
+          ...cloneDeep(rawFormData),
           groupby: [columnValue],
         };
 
@@ -190,26 +193,33 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
         getChartDataRequest({
           formData: fd,
           force: true,
-        }).then(({ json }) => {
-          // in case of multiple request, we only care about the latest one
-          if (requestTimestamp < latestRequestTimestamp.current) return;
+        })
+          .then(({ json }) => {
+            // in case of multiple request, we only care about the latest one
+            if (requestTimestamp < latestRequestTimestamp.current) return;
 
-          const datas: ChartDataResponseResult['data'] = json.result[0].data;
-          const columnValues = filterStateValue
-            ? (datas.map(data => Object.values(data)[0]) as string[])
-            : [];
+            const datas: ChartDataResponseResult['data'] = json.result[0].data;
+            const columnValues = filterStateValue
+              ? (datas.map(data => Object.values(data)[0]) as string[])
+              : [];
 
-          dispatchDataMask({
-            ...dataMask,
-            type: 'filterState',
-            extraFormData: getSelectExtraFormData(
-              columnValue,
-              columnValues,
-              emptyFilter,
-              inverseSelection,
-            ),
+            dispatchDataMask({
+              ...dataMask,
+              type: 'filterState',
+              extraFormData: getSelectExtraFormData(
+                columnValue,
+                columnValues,
+                emptyFilter,
+                inverseSelection,
+              ),
+            });
+          })
+          .catch(error => {
+            logging.error(
+              'Unable to fetch the values of the filter value column',
+              error,
+            );
           });
-        });
       } else {
         dispatchDataMask({
           ...dataMask,
