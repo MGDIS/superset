@@ -356,7 +356,6 @@ class SliceAdder extends Component<SliceAdderProps, SliceAdderState> {
   };
 
   render() {
-    const { theme } = this.props;
     return (
       <div
         css={css`
@@ -370,11 +369,9 @@ class SliceAdder extends Component<SliceAdderProps, SliceAdderState> {
       >
         <NewChartButtonContainer>
           <NewChartButton
-            buttonStyle="link"
+            buttonStyle="secondary"
             buttonSize="xsmall"
-            icon={
-              <Icons.PlusOutlined iconSize="m" iconColor={theme.colorPrimary} />
-            }
+            icon={<Icons.PlusOutlined iconSize="m" />}
             onClick={() =>
               navigateTo(`/chart/add?dashboard_id=${this.props.dashboardId}`, {
                 newWindow: true,

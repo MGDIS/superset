@@ -88,6 +88,13 @@ describe('SliceAdder', () => {
     expect(screen.getByText('Create new chart')).toBeInTheDocument();
   });
 
+  test('renders the create new chart button as a secondary button', () => {
+    renderSliceAdder();
+    expect(
+      screen.getByRole('button', { name: /create new chart/i }),
+    ).toHaveClass('superset-button-secondary');
+  });
+
   test('renders loading state', () => {
     renderSliceAdder({ ...defaultProps, isLoading: true });
     expect(screen.getByRole('status')).toBeInTheDocument();
