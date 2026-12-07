@@ -27,6 +27,19 @@ import { ReactNode } from 'react';
 import { ListView, type ListViewProps } from './ListView';
 import { ListViewFilterOperator, type ListViewFetchDataConfig } from './types';
 
+jest.mock('@apache-superset/core/translation', () => {
+  const actual = jest.requireActual('@apache-superset/core/translation');
+
+  // pybabel extracts the string arguments of t() into messages.pot.
+  // Keep the French text in a variable, out of the t() call.
+  const frenchRowCount = '%s-%s de %s';
+  return {
+    ...actual,
+    t: (key: string, ...args: unknown[]) =>
+      actual.t(key === '%s-%s of %s' ? frenchRowCount : key, ...args),
+  };
+});
+
 // Test-specific type that properly represents mocked props
 type MockedListViewProps = Omit<
   ListViewProps,
@@ -264,6 +277,19 @@ describe('ListView', () => {
 
     const pageOneItem = screen.getByRole('listitem', { name: '1' });
     expect(pageOneItem).toBeInTheDocument();
+  });
+
+  test('translates the row count of the table view', () => {
+    expect(screen.getByText('1-1 de 2')).toBeInTheDocument();
+  });
+
+  test('translates the row count of the card view', () => {
+    const { container } = factory({
+      renderCard: jest.fn(),
+      initialSort: [{ id: 'something' }],
+    });
+
+    expect(within(container).getByText('1-1 de 2')).toBeInTheDocument();
   });
 
   test('calls fetchData on page change', async () => {

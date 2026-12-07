@@ -619,6 +619,10 @@ msgstr ""
 msgid "%s%s"
 msgstr "%s%s"
 
+#, python-format
+msgid "%s-%s of %s"
+msgstr "%s-%s sur %s"
+
 msgid "(Removed)"
 msgstr "(Supprimé)"
 
