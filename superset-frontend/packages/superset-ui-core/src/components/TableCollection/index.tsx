@@ -25,6 +25,7 @@ import {
   TableBodyPropGetter,
   TablePropGetter,
 } from 'react-table';
+import { t } from '@apache-superset/core/translation';
 import { styled } from '@apache-superset/core/theme';
 import { Table, TableSize } from '@superset-ui/core/components/Table';
 import { TableRowSelection, SorterResult } from 'antd/es/table/interface';
@@ -223,7 +224,7 @@ function TableCollection<T extends object>({
 
   const showTotalFunc = useCallback(
     (total: number, range: [number, number]) =>
-      `${range[0]}-${range[1]} of ${total}`,
+      t('%s-%s of %s', range[0], range[1], total),
     [],
   );
 
