@@ -25,6 +25,7 @@ export default function transformProps(
 ) {
   const {
     formData,
+    rawFormData,
     height,
     hooks,
     queriesData,
@@ -63,6 +64,7 @@ export default function transformProps(
     height,
     data,
     formData: newFormData,
+    rawFormData,
     isRefreshing,
     setDataMask,
     setHoveredFilter,

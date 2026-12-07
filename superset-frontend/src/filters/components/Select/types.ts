@@ -58,6 +58,7 @@ export type PluginFilterSelectProps = PluginFilterStylesProps & {
   behaviors: Behavior[];
   appSection: AppSection;
   formData: PluginFilterSelectQueryFormData;
+  rawFormData: QueryFormData;
   filterState: FilterState;
   isRefreshing: boolean;
   showOverflow: boolean;
