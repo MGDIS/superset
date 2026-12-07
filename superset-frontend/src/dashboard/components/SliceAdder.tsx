@@ -23,7 +23,7 @@ import { List, type RowComponentProps } from 'react-window';
 // @ts-expect-error
 import { createFilter } from 'react-search-input';
 import { t } from '@apache-superset/core/translation';
-import { styled, css, useTheme } from '@apache-superset/core/theme';
+import { styled, css } from '@apache-superset/core/theme';
 import {
   Button,
   Checkbox,
@@ -243,7 +243,6 @@ function SliceAdder({
   editMode = false,
   dashboardId,
 }: SliceAdderProps) {
-  const theme = useTheme();
   const slicesRequestRef = useRef<AbortController | Promise<void>>();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -404,11 +403,9 @@ function SliceAdder({
     >
       <NewChartButtonContainer>
         <NewChartButton
-          buttonStyle="link"
+          buttonStyle="secondary"
           buttonSize="xsmall"
-          icon={
-            <Icons.PlusOutlined iconSize="m" iconColor={theme.colorPrimary} />
-          }
+          icon={<Icons.PlusOutlined iconSize="m" />}
           onClick={() =>
             navigateTo(`/chart/add?dashboard_id=${dashboardId}`, {
               newWindow: true,
