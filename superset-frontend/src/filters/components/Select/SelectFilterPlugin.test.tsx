@@ -17,13 +17,20 @@
  * under the License.
  */
 import userEvent from '@testing-library/user-event';
+import { Store } from '@reduxjs/toolkit';
 import {
   AdhocFilter,
   AppSection,
   logging,
   NativeFilterType,
 } from '@superset-ui/core';
-import { render, screen, waitFor } from 'spec/helpers/testing-library';
+import {
+  createStore,
+  render,
+  screen,
+  waitFor,
+} from 'spec/helpers/testing-library';
+import reducerIndex from 'spec/helpers/reducerIndex';
 import { NULL_STRING } from 'src/utils/common';
 import { getChartDataRequest } from 'src/components/Chart/chartAction';
 import { getFormData } from 'src/dashboard/components/nativeFilters/utils';
@@ -92,6 +99,7 @@ describe('SelectFilterPlugin', () => {
         })}
         setDataMask={setDataMask}
       />,
+      { useRedux: true },
     );
 
   beforeEach(() => {
@@ -265,6 +273,7 @@ describe('SelectFilterPlugin', () => {
         data={[{ bval: bigValue }]}
         setDataMask={jest.fn()}
       />,
+      { useRedux: true },
     );
     userEvent.click(screen.getByRole('combobox'));
     expect(await screen.findByRole('combobox')).toBeInTheDocument();
@@ -285,7 +294,7 @@ describe('SelectFilterPlugin', () => {
       id: 'NATIVE_FILTER-1',
       columnValue: 'gender_code',
     });
-    const renderWithValueColumn = () =>
+    const renderWithValueColumn = (store = createStore({}, reducerIndex)) =>
       render(
         // @ts-ignore
         <SelectFilterPlugin
@@ -300,11 +309,14 @@ describe('SelectFilterPlugin', () => {
           })}
           setDataMask={setDataMask}
         />,
+        { store },
       );
 
     afterEach(() => {
       jest.restoreAllMocks();
     });
+
+    const getToasts = (store: Store) => store.getState().messageToasts;
 
     test('should request the values with the snake_case form data of the filter', async () => {
       (getChartDataRequest as jest.Mock).mockResolvedValue({
@@ -337,19 +349,50 @@ describe('SelectFilterPlugin', () => {
       );
     });
 
-    test('should log the error when the values request fails', async () => {
-      const error = new Error('Forbidden');
-      (getChartDataRequest as jest.Mock).mockRejectedValue(error);
-      const loggingError = jest.spyOn(logging, 'error').mockImplementation();
+    test('should show a danger toast when the values request fails', async () => {
+      (getChartDataRequest as jest.Mock).mockRejectedValue(
+        new Response(
+          JSON.stringify({
+            errors: [
+              {
+                message: 'You do not have access to this dataset',
+                error_type: 'DATASOURCE_SECURITY_ACCESS_ERROR',
+                level: 'error',
+              },
+            ],
+          }),
+          { status: 403, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+      const store = createStore({}, reducerIndex);
 
-      renderWithValueColumn();
+      renderWithValueColumn(store);
+
+      await waitFor(() =>
+        expect(getToasts(store)).toEqual([
+          expect.objectContaining({
+            text: 'You do not have access to this dataset',
+          }),
+        ]),
+      );
+    });
+
+    test('should log, not toast, when the values response cannot be read', async () => {
+      (getChartDataRequest as jest.Mock).mockResolvedValue({
+        json: { result: [] },
+      });
+      const loggingError = jest.spyOn(logging, 'error').mockImplementation();
+      const store = createStore({}, reducerIndex);
+
+      renderWithValueColumn(store);
 
       await waitFor(() =>
         expect(loggingError).toHaveBeenCalledWith(
-          'Unable to fetch the values of the filter value column',
-          error,
+          'Unable to apply the filter value column',
+          expect.any(TypeError),
         ),
       );
+      expect(getToasts(store)).toEqual([]);
     });
   });
 });
