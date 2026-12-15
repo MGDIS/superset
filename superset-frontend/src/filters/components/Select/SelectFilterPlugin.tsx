@@ -25,6 +25,7 @@ import {
   ensureIsArray,
   ExtraFormData,
   getColumnLabel,
+  getClientErrorObject,
   JsonObject,
   finestTemporalGrainFormatter,
   ChartDataResponseResult,
@@ -32,6 +33,7 @@ import {
 import { tn } from '@apache-superset/core/translation';
 import { styled } from '@apache-superset/core/theme';
 import { GenericDataType } from '@apache-superset/core/common';
+import { logging } from '@apache-superset/core/utils';
 import { debounce, isUndefined, cloneDeep } from 'lodash';
 import { useImmerReducer } from 'use-immer';
 import {
@@ -47,6 +49,7 @@ import {
 } from '@superset-ui/core/components/Select/utils';
 import { FilterBarOrientation } from 'src/dashboard/types';
 import { getChartDataRequest } from 'src/components/Chart/chartAction';
+import { useToasts } from 'src/components/MessageToasts/withToasts';
 import { getDataRecordFormatter, getSelectExtraFormData } from '../../utils';
 import { FilterPluginStyle, StatusMessage } from '../common';
 import { PluginFilterSelectProps, SelectValue } from './types';
@@ -119,6 +122,7 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
     data,
     filterState,
     formData,
+    rawFormData,
     height,
     isRefreshing,
     width,
@@ -161,6 +165,7 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
   });
 
   const latestRequestTimestamp = useRef(0);
+  const { addDangerToast } = useToasts();
 
   const datatype: GenericDataType = coltypeMap[col];
   const labelFormatter = useMemo(
@@ -236,7 +241,8 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
 
       if (filterByColumnValue) {
         const fd = {
-          ...cloneDeep(formData),
+          // The backend expects snake_case keys (native_filter_id, adhoc_filters...)
+          ...cloneDeep(rawFormData),
           groupby: [columnValue],
           extra_form_data: {
             filters: [{ col, op: 'IN' as const, val: values }],
@@ -249,26 +255,39 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
         getChartDataRequest({
           formData: fd,
           force: true,
-        }).then(({ json }) => {
-          // in case of multiple request, we only care about the latest one
-          if (requestTimestamp < latestRequestTimestamp.current) return;
+        })
+          .then(
+            ({ json }) => {
+              // in case of multiple request, we only care about the latest one
+              if (requestTimestamp < latestRequestTimestamp.current) return;
 
-          const datas: ChartDataResponseResult['data'] = json.result[0].data;
-          const columnValues = datas.map(
-            data => Object.values(data)[0],
-          ) as string[];
+              const datas: ChartDataResponseResult['data'] =
+                json.result[0].data;
+              const columnValues = datas.map(
+                data => Object.values(data)[0],
+              ) as string[];
 
-          dispatchDataMask({
-            ...dataMask,
-            type: 'filterState',
-            extraFormData: getSelectExtraFormData(
-              columnValue,
-              columnValues,
-              emptyFilter,
-              excludeFilterValues && inverseSelection,
-            ),
+              dispatchDataMask({
+                ...dataMask,
+                type: 'filterState',
+                extraFormData: getSelectExtraFormData(
+                  columnValue,
+                  columnValues,
+                  emptyFilter,
+                  excludeFilterValues && inverseSelection,
+                ),
+              });
+            },
+            async badResponse => {
+              if (requestTimestamp < latestRequestTimestamp.current) return;
+              const { error, message } =
+                await getClientErrorObject(badResponse);
+              addDangerToast(message || error || t('An error has occurred'));
+            },
+          )
+          .catch(error => {
+            logging.error('Unable to apply the filter value column', error);
           });
-        });
       } else {
         dispatchDataMask({
           ...dataMask,
@@ -278,6 +297,7 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
+      addDangerToast,
       appSection,
       col,
       columnValue,
