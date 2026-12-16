@@ -1,14 +1,35 @@
 # CI and Docker
 
 The CI of the fork runs on GitHub Actions on each push.
-To start the CI during the upgrade, push the work branch under its own name: `git push origin upgrade/<X.Y>`.
+On a push, the workflows start only for `master` and for the branches that match `[0-9].[0-9]*`.
+`docker.yml` also starts for the `feat/*`, `fix/*` and `chore/*` branches.
+In these patterns, `*` does not match `/`: a push of `upgrade/<X.Y>` starts no workflow.
+
+To start the CI during the upgrade, push the work branch to the test branch `<X.Y>-mgdis-test`:
+
+```bash
+git push origin upgrade/<X.Y>:<X.Y>-mgdis-test
+```
+
 Do this push only for the CI, and only after the developer agrees.
-After each rebase, push it again with `git push --force-with-lease origin upgrade/<X.Y>`: it is a work branch, not a published branch.
+After each rewrite of the work branch, push it again with `git push --force-with-lease origin upgrade/<X.Y>:<X.Y>-mgdis-test`.
+The test branch is not a published branch, so you can force-push it.
+After you publish the work branch, delete the test branch and its Docker images.
+
+## Read the results
+
+- On a push, `scripts/change_detector.py` reads only the last commit.
+  If this commit changes no Python file, the CI skips the Python test jobs, and their workflows pass.
+  To start all the Python tests, start `superset-python-unittest.yml`, `superset-python-integrationtest.yml` and `superset-python-presto-hive.yml` manually.
+  The command is `gh --repo MGDIS/superset workflow run <workflow> --ref <X.Y>-mgdis-test`.
+  The MGDIS commit `ci: allow manual runs of the Python test workflows` adds the `workflow_dispatch` event to these workflows.
+- On the first push of the test branch, and after a force-push, the pre-commit job checks all the files.
+  It can fail on pre-existing errors of the target version: compare with the target version before you fix them.
 
 ## MGDIS workflows
 
 The MGDIS commits adapt the CI to the fork:
-- `docker.yml` publishes the images of each pushed branch, as `mgdis/superset:<branch>-<preset>`;
+- `docker.yml` publishes the images of each branch that it builds, as `mgdis/superset:<branch>-<preset>`;
 - `tag-release.yml` publishes the release images for each `<X.Y>-mgdis.N` tag;
 - the MGDIS commits delete the workflows that publish for the Apache project (documentation, Helm chart, npm packages, ephemeral environments).
 
@@ -47,6 +68,7 @@ The previous published branch keeps its own `ref:`: a new supersetbot tag does n
 
 ## End of the step
 
-- The workflows of the work branch pass, with `docker-command-check`.
-- The CI pushes the expected `mgdis/superset:upgrade-<X.Y>-<preset>` images to Docker Hub.
+- The workflows of the test branch pass, with `docker-command-check` and the Python test jobs.
+  Each failure is a pre-existing defect of the target version, or we fixed it.
+- The CI pushes the expected `mgdis/superset:<X.Y>-mgdis-test-<preset>` images to Docker Hub.
 - For each workflow, the upgrade log gives the parts from the target version and the parts from MGDIS.
