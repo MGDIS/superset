@@ -93,6 +93,10 @@ Then start the interactive rebase:
 git rebase -i --onto upstream/<X.Y> <old base> upgrade/<X.Y>
 ```
 
+Use `--onto` with the old base, so that the rebase replays only the MGDIS commits.
+Without `--onto`, `git rebase upstream/<X.Y>` also replays the commits of the upstream `<A.B>` branch that `<X.Y>` does not contain.
+Examples: the release commits of `<A.B>`, and the backports that Git does not see as the same patch.
+
 In the rebase todo list:
 - set `drop` on the dropped and withdrawn commits;
 - set `edit` on all the other commits, so that the rebase stops after each commit, even when there is no conflict.
