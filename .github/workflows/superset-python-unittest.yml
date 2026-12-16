@@ -13,6 +13,9 @@ on:
       - "[0-9].[0-9]*"
   pull_request:
     types: [synchronize, opened, reopened, ready_for_review]
+  # MGDIS starts these tests manually on a branch.
+  # For this event, the change detector marks all the file groups as changed.
+  workflow_dispatch: {}
 
 # cancel previous workflow jobs for PRs
 concurrency:
