@@ -17,78 +17,86 @@ specific language governing permissions and limitations
 under the License.
 -->
 
-# Fork MGDIS d'Apache Superset
+# MGDIS fork of Apache Superset
 
-MGDIS maintient un fork d'Apache Superset : le code vient presque entièrement de l'upstream, auquel MGDIS ajoute ses propres commits.
-Ce glossaire fixe le vocabulaire des montées de version du fork.
+MGDIS maintains a fork of Apache Superset.
+Almost all the code comes from the upstream, and MGDIS adds its own commits.
+This glossary defines the terms that we use for the upgrades of the fork.
 
-## Dépôts et versions
+## Repositories and versions
 
-**Upstream** :
-Le projet Apache Superset, dont le fork MGDIS reprend le code.
-_À éviter_ : origin, projet source
+**Upstream**:
+The Apache Superset project, which the MGDIS fork copies.
+_Avoid_: origin, source project
 
-**Version cible** :
-Version de l'upstream sur laquelle on rejoue les commits MGDIS pendant une montée de version.
-Elle change à chaque release candidate, jusqu'à la sortie de la version.
-_À éviter_ : version de destination
+**Target version**:
+The upstream version on which we replay the MGDIS commits during an upgrade.
+It changes with each release candidate, until the final release.
+_Avoid_: destination version
 
-**Montée de version** :
-Passage du fork MGDIS d'une version de l'upstream à une version plus récente, désigné par sa version cible : la montée de version 7.0 va de la 6.2 à la 7.0.
-_À éviter_ : monter en version, portage, migration, upgrade
+**Upgrade**:
+The process that moves the MGDIS fork from one upstream version to a more recent upstream version.
+We name an upgrade after its target version: the 7.0 upgrade goes from 6.2 to 7.0.
+_Avoid_: migration, port, version bump
 
-**Mise à jour corrective** :
-Passage d'une branche publiée à une version corrective de la même version de l'upstream, par exemple de 7.0.0 à 7.0.1.
-Ce n'est pas une montée de version.
-_À éviter_ : montée de version mineure
+**Patch update**:
+The process that moves a published branch to a later patch release of the same upstream version X.Y, for example from 7.0.0 to 7.0.1.
+A patch update is not an upgrade.
+_Avoid_: minor upgrade
 
 ## Branches
 
-**Branche de travail** :
-Branche locale où l'on rejoue les commits MGDIS sur la version cible.
-On peut la rebaser autant de fois que nécessaire, par exemple pour repartir d'une nouvelle release candidate.
-_À éviter_ : branche temporaire
+**Work branch**:
+A branch where we replay the MGDIS commits on the target version.
+We can rebase it as many times as necessary, for example to start again from a new release candidate.
+_Avoid_: working branch, temporary branch
 
-**Branche publiée** :
-Branche du fork qui contient les commits MGDIS d'une version et que l'équipe utilise.
-Son historique n'est plus jamais réécrit.
-_À éviter_ : branche MGDIS, branche de prod
+**Published branch**:
+A branch of the fork that contains the MGDIS commits of a version, and that the team uses.
+Nobody rewrites its history.
+_Avoid_: MGDIS branch, production branch, release branch
 
 ## Commits
 
-**Commit MGDIS** :
-Commit d'une branche publiée qui n'existe pas dans l'upstream.
-_À éviter_ : patch MGDIS, spécificité
+**MGDIS commit**:
+A commit of a published branch that does not exist in the upstream.
+_Avoid_: MGDIS patch, customization
 
-**Report upstream** :
-Commit MGDIS qui recopie un correctif de l'upstream avant qu'une version de l'upstream ne contienne ce correctif.
-_À éviter_ : backport, cherry-pick
+**Upstream backport**:
+An MGDIS commit that copies an upstream fix before an upstream version contains this fix.
+_Avoid_: cherry-pick
 
-## Sort d'un commit MGDIS pendant une montée de version
+## Outcome of an MGDIS commit during an upgrade
 
-**Commit rejoué** :
-Commit MGDIS appliqué sur la version cible, tel quel ou avec adaptation.
+**Replayed commit**:
+An MGDIS commit that we apply to the target version, with or without adaptation.
 
-**Commit abandonné** :
-Commit MGDIS qu'on ne rejoue pas, parce qu'il ne sert plus : la version cible contient déjà son contenu, un autre commit MGDIS le couvre ou l'annule, ou il ne concerne que la version de départ.
-Un report upstream devient toujours, à terme, un commit abandonné.
-_À éviter_ : commit supprimé
+**Dropped commit**:
+An MGDIS commit that we do not replay, because it is not necessary any more:
+- the target version already contains its content;
+- another MGDIS commit covers or cancels it;
+- it applies only to the previous version.
 
-**Commit réduit** :
-Commit MGDIS dont on ne rejoue qu'une partie : le reste existe déjà dans la version cible ou ne sert plus.
+An upstream backport always becomes a dropped commit at a later upgrade.
+_Avoid_: deleted commit, obsolete commit
 
-**Commit retiré** :
-Commit MGDIS qu'on ne rejoue pas, car sa fonctionnalité doit être réécrite pour la version cible.
-On réécrit la fonctionnalité dans de nouveaux commits, après le rebase.
-_À éviter_ : commit abandonné, qui désigne un commit qui ne sert plus
+**Reduced commit**:
+An MGDIS commit that we replay only in part.
+The target version already contains the other part, or the other part is not necessary any more.
+_Avoid_: trimmed commit
 
-## Suivi d'une montée de version
+**Withdrawn commit**:
+An MGDIS commit that we do not replay, because we must write its feature again for the target version.
+We write the feature again in new commits, after the rebase.
+_Avoid_: dropped commit, which is not necessary any more
 
-**Rattrapage** :
-Intégration dans la branche de travail des commits MGDIS ajoutés à la branche publiée précédente depuis le début de la montée de version.
-_À éviter_ : resynchronisation, mise à niveau
+## Upgrade tracking
 
-**Journal de montée de version** :
-Document qui consigne, commit par commit, le sort des commits MGDIS et les décisions d'une montée de version.
-Il permet à un autre développeur de reprendre une montée de version en cours.
-_À éviter_ : doc de portage, notes de rebase
+**Catch-up**:
+The replay, on the work branch, of the MGDIS commits that the previous published branch received after the upgrade started.
+_Avoid_: resync, sync
+
+**Upgrade log**:
+A document that records, commit by commit, the outcome of the MGDIS commits and the decisions of an upgrade.
+With it, another developer can continue an upgrade in progress.
+_Avoid_: upgrade journal, rebase notes
