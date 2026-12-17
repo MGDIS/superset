@@ -17,13 +17,31 @@
  * under the License.
  */
 import userEvent from '@testing-library/user-event';
-import { AppSection } from '@superset-ui/core';
-import { render, screen } from 'spec/helpers/testing-library';
+import { Store } from '@reduxjs/toolkit';
+import {
+  AdhocFilter,
+  AppSection,
+  logging,
+  NativeFilterType,
+} from '@superset-ui/core';
+import {
+  createStore,
+  render,
+  screen,
+  waitFor,
+} from 'spec/helpers/testing-library';
+import reducerIndex from 'spec/helpers/reducerIndex';
 import { NULL_STRING } from 'src/utils/common';
+import { getChartDataRequest } from 'src/components/Chart/chartAction';
+import { getFormData } from 'src/dashboard/components/nativeFilters/utils';
 import SelectFilterPlugin from './SelectFilterPlugin';
 import transformProps from './transformProps';
 
 jest.useFakeTimers();
+
+jest.mock('src/components/Chart/chartAction', () => ({
+  getChartDataRequest: jest.fn(),
+}));
 
 const selectMultipleProps = {
   formData: {
@@ -81,6 +99,7 @@ describe('SelectFilterPlugin', () => {
         })}
         setDataMask={setDataMask}
       />,
+      { useRedux: true },
     );
 
   beforeEach(() => {
@@ -254,10 +273,126 @@ describe('SelectFilterPlugin', () => {
         data={[{ bval: bigValue }]}
         setDataMask={jest.fn()}
       />,
+      { useRedux: true },
     );
     userEvent.click(screen.getByRole('combobox'));
     expect(await screen.findByRole('combobox')).toBeInTheDocument();
     await userEvent.type(screen.getByRole('combobox'), '1');
     expect(screen.queryByLabelText(String(bigValue))).toBeInTheDocument();
+  });
+
+  describe('when the value column differs from the label column', () => {
+    const adhocFilters: AdhocFilter[] = [
+      { clause: 'WHERE', expressionType: 'SQL', sqlExpression: 'num > 10' },
+    ];
+    const rawFormData = getFormData({
+      datasetId: 3,
+      groupby: 'gender',
+      adhoc_filters: adhocFilters,
+      type: NativeFilterType.NativeFilter,
+      dashboardId: 7,
+      id: 'NATIVE_FILTER-1',
+      columnValue: 'gender_code',
+    });
+    const renderWithValueColumn = (store = createStore({}, reducerIndex)) =>
+      render(
+        // @ts-ignore
+        <SelectFilterPlugin
+          // @ts-ignore
+          {...transformProps({
+            ...selectMultipleProps,
+            formData: {
+              ...selectMultipleProps.formData,
+              columnValue: 'gender_code',
+            },
+            rawFormData,
+          })}
+          setDataMask={setDataMask}
+        />,
+        { store },
+      );
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    const getToasts = (store: Store) => store.getState().messageToasts;
+
+    test('should request the values with the snake_case form data of the filter', async () => {
+      (getChartDataRequest as jest.Mock).mockResolvedValue({
+        json: { result: [{ data: [{ gender_code: 'B' }] }] },
+      });
+
+      renderWithValueColumn();
+
+      expect(getChartDataRequest).toHaveBeenCalledWith({
+        formData: expect.objectContaining({
+          type: 'NATIVE_FILTER',
+          dashboardId: 7,
+          native_filter_id: 'NATIVE_FILTER-1',
+          adhoc_filters: adhocFilters,
+          groupby: ['gender_code'],
+          extra_form_data: {
+            filters: [{ col: 'gender', op: 'IN', val: ['boy'] }],
+          },
+        }),
+        force: true,
+      });
+      await waitFor(() =>
+        expect(setDataMask).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            extraFormData: {
+              filters: [{ col: 'gender_code', op: 'IN', val: ['B'] }],
+            },
+          }),
+        ),
+      );
+    });
+
+    test('should show a danger toast when the values request fails', async () => {
+      (getChartDataRequest as jest.Mock).mockRejectedValue(
+        new Response(
+          JSON.stringify({
+            errors: [
+              {
+                message: 'You do not have access to this dataset',
+                error_type: 'DATASOURCE_SECURITY_ACCESS_ERROR',
+                level: 'error',
+              },
+            ],
+          }),
+          { status: 403, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+      const store = createStore({}, reducerIndex);
+
+      renderWithValueColumn(store);
+
+      await waitFor(() =>
+        expect(getToasts(store)).toEqual([
+          expect.objectContaining({
+            text: 'You do not have access to this dataset',
+          }),
+        ]),
+      );
+    });
+
+    test('should log, not toast, when the values response cannot be read', async () => {
+      (getChartDataRequest as jest.Mock).mockResolvedValue({
+        json: { result: [] },
+      });
+      const loggingError = jest.spyOn(logging, 'error').mockImplementation();
+      const store = createStore({}, reducerIndex);
+
+      renderWithValueColumn(store);
+
+      await waitFor(() =>
+        expect(loggingError).toHaveBeenCalledWith(
+          'Unable to apply the filter value column',
+          expect.any(TypeError),
+        ),
+      );
+      expect(getToasts(store)).toEqual([]);
+    });
   });
 });

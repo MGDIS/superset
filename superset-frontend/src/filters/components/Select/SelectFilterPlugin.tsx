@@ -25,8 +25,10 @@ import {
   ExtraFormData,
   GenericDataType,
   getColumnLabel,
+  getClientErrorObject,
   JsonObject,
   finestTemporalGrainFormatter,
+  logging,
   t,
   tn,
   ChartDataResponseResult,
@@ -39,6 +41,7 @@ import { SLOW_DEBOUNCE } from 'src/constants';
 import { hasOption, propertyComparator } from 'src/components/Select/utils';
 import { FilterBarOrientation } from 'src/dashboard/types';
 import { getChartDataRequest } from 'src/components/Chart/chartAction';
+import { useToasts } from 'src/components/MessageToasts/withToasts';
 import { PluginFilterSelectProps, SelectValue } from './types';
 import { FilterPluginStyle, StatusMessage, StyledFormItem } from '../common';
 import { getDataRecordFormatter, getSelectExtraFormData } from '../../utils';
@@ -88,6 +91,7 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
     data,
     filterState,
     formData,
+    rawFormData,
     height,
     isRefreshing,
     width,
@@ -125,6 +129,7 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
   });
 
   const latestRequestTimestamp = useRef(0);
+  const { addDangerToast } = useToasts();
 
   const datatype: GenericDataType = coltypeMap[columnLabel];
   const labelFormatter = useMemo(
@@ -172,7 +177,8 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
 
       if (filterByColumnValue) {
         const fd = {
-          ...cloneDeep(formData),
+          // The backend expects snake_case keys (native_filter_id, adhoc_filters...)
+          ...cloneDeep(rawFormData),
           groupby: [columnValue],
         };
 
@@ -190,26 +196,39 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
         getChartDataRequest({
           formData: fd,
           force: true,
-        }).then(({ json }) => {
-          // in case of multiple request, we only care about the latest one
-          if (requestTimestamp < latestRequestTimestamp.current) return;
+        })
+          .then(
+            ({ json }) => {
+              // in case of multiple request, we only care about the latest one
+              if (requestTimestamp < latestRequestTimestamp.current) return;
 
-          const datas: ChartDataResponseResult['data'] = json.result[0].data;
-          const columnValues = filterStateValue
-            ? (datas.map(data => Object.values(data)[0]) as string[])
-            : [];
+              const datas: ChartDataResponseResult['data'] =
+                json.result[0].data;
+              const columnValues = filterStateValue
+                ? (datas.map(data => Object.values(data)[0]) as string[])
+                : [];
 
-          dispatchDataMask({
-            ...dataMask,
-            type: 'filterState',
-            extraFormData: getSelectExtraFormData(
-              columnValue,
-              columnValues,
-              emptyFilter,
-              inverseSelection,
-            ),
+              dispatchDataMask({
+                ...dataMask,
+                type: 'filterState',
+                extraFormData: getSelectExtraFormData(
+                  columnValue,
+                  columnValues,
+                  emptyFilter,
+                  inverseSelection,
+                ),
+              });
+            },
+            async badResponse => {
+              if (requestTimestamp < latestRequestTimestamp.current) return;
+              const { error, message } =
+                await getClientErrorObject(badResponse);
+              addDangerToast(message || error || t('An error has occurred'));
+            },
+          )
+          .catch(error => {
+            logging.error('Unable to apply the filter value column', error);
           });
-        });
       } else {
         dispatchDataMask({
           ...dataMask,
@@ -219,6 +238,7 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
+      addDangerToast,
       appSection,
       columnLabel,
       datatype,
