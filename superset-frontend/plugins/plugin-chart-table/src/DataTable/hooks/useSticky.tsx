@@ -21,8 +21,10 @@ import {
   cloneElement,
   useRef,
   useMemo,
+  useEffect,
   useLayoutEffect,
   useCallback,
+  useState,
   ReactNode,
   ReactElement,
   ComponentPropsWithRef,
@@ -169,6 +171,36 @@ function StickyWrap({
     sticky.width !== maxWidth ||
     sticky.height !== maxHeight ||
     sticky.setStickyState !== setStickyState;
+  const hasBody = Boolean(columnWidths && bodyHeight);
+
+  // Real width of the vertical scrollbar of the body, read once it is laid out.
+  // `hasVerticalScroll` is only a prediction: the browser can render a
+  // scrollbar that was not predicted, or none (overlay scrollbars), and a header
+  // whose width differs from the usable width of the body shifts its columns.
+  const [measuredScrollBarWidth, setMeasuredScrollBarWidth] =
+    useState<number>();
+  const measureBodyScrollBar = useCallback(() => {
+    const body = scrollBodyRef.current;
+    // not laid out (hidden or detached): keep the previous measure
+    if (!body?.offsetWidth) {
+      return;
+    }
+    setMeasuredScrollBarWidth(Math.max(0, body.offsetWidth - body.clientWidth));
+  }, []);
+  // measure after every render: the scrollbar depends on the rendered rows
+  useLayoutEffect(() => {
+    measureBodyScrollBar();
+  });
+  // and when the body is resized without a new render (fonts, images)
+  useEffect(() => {
+    const body = scrollBodyRef.current;
+    if (!hasBody || !body || typeof ResizeObserver === 'undefined') {
+      return undefined;
+    }
+    const observer = new ResizeObserver(measureBodyScrollBar);
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, [hasBody, measureBodyScrollBar]);
 
   // update scrollable area and header column sizes when mounted
   useLayoutEffect(() => {
@@ -259,9 +291,10 @@ function StickyWrap({
       </colgroup>
     );
 
-    const headerContainerWidth = hasVerticalScroll
-      ? maxWidth - scrollBarSize
-      : maxWidth;
+    // use the measure, fall back on the prediction until the body is laid out
+    const verticalScrollBarWidth =
+      measuredScrollBarWidth ?? (hasVerticalScroll ? scrollBarSize : 0);
+    const headerContainerWidth = maxWidth - verticalScrollBarWidth;
 
     headerTable = (
       <div
