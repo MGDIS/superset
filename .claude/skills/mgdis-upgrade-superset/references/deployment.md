@@ -1,10 +1,8 @@
 # Deployment
 
 This step prepares the deployment of the target version on the MGDIS instances.
-The repository is public: the upgrade log contains only technical facts.
-The other data goes in the private supplement, in the GitLab project `data-platform/superset`: deployment configuration, instances and customers, permission matrix, schedule.
-Ask the developer for the path of their local clone of this project.
-The private supplement follows the MR process of this project.
+The repository is public: the private data of this step goes in the private supplement, which `mgdis/GLOSSARY.md` describes.
+The private supplement follows the MR process of its GitLab project.
 
 ## Breaking changes
 
@@ -18,7 +16,7 @@ The upgrade log lists the keys and the feature flags to change; the private supp
 
 ## Database migrations
 
-List the migrations that the upstream added:
+This command lists the migrations that the upstream added.
 
 ```bash
 git diff --name-only --diff-filter=A <old base> upstream/<X.Y> -- superset/migrations/versions/

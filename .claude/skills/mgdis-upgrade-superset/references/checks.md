@@ -20,7 +20,7 @@ Before the developer runs `git rebase --continue`, on the files of the commit:
    A Python test file must match the `python_files` patterns of `pytest.ini`: if not, pytest never runs it.
 
 The per-commit check is complete when each command passes.
-Each failure must be a pre-existing defect of the target version, written in the upgrade log.
+Each failure must be an upstream defect, written in the upgrade log.
 
 ## Environment problems
 
@@ -45,6 +45,10 @@ Run pytest with a venv that you installed from the worktree under test.
 **Integration tests.**
 They need PostgreSQL or MySQL: with SQLite, some tests fail because SQLite limits the number of SQL variables.
 
+**Local database.**
+After `superset db upgrade`, the return of a database to the previous version is not simple.
+Make a backup of a local database of the previous version before you run `superset db upgrade` on it.
+
 ## Full checks, before you publish
 
 | #   | Check                   | Command or method                                                                | Expected                               |
@@ -52,11 +56,12 @@ They need PostgreSQL or MySQL: with SQLite, some tests fail because SQLite limit
 | 1   | Linear history          | `git rev-list --merges --count upstream/<X.Y>..upgrade/<X.Y>`                    | `0`                                    |
 | 2   | No upstream commit lost | `git rev-list --count upgrade/<X.Y>..upstream/<X.Y>`                             | `0`                                    |
 | 3   | Alembic                 | `superset db heads`, then `superset db upgrade` on two databases (see below)     | one head; both databases migrate       |
-| 4   | Backend                 | full `pytest tests/unit_tests/`, then the integration tests of the MGDIS commits | only pre-existing failures             |
-| 5   | Frontend                | `npm run lint`, `npm run type`, full `npm run test`                              | only pre-existing failures             |
-| 6   | Pre-commit              | `pre-commit run --all-files`                                                     | only pre-existing failures             |
+| 4   | Backend                 | full `pytest tests/unit_tests/`, then the integration tests of the MGDIS commits | only upstream defects                  |
+| 5   | Frontend                | `npm run lint`, `npm run type`, full `npm run test`                              | only upstream defects                  |
+| 6   | Pre-commit              | `pre-commit run --all-files`                                                     | only upstream defects                  |
 | 7   | Revert test             | see below                                                                        | each test that protects a commit fails |
 | 8   | Control diff            | see below                                                                        | each difference has an explanation     |
+| 9   | Manual tests            | see below                                                                        | the MGDIS behavior in each scenario    |
 
 **Alembic.**
 Run `superset db upgrade` on an empty database, then on a copy of a database of the previous version.
@@ -70,14 +75,14 @@ The upstream frontend CI sets the Node version of the tests: use the same versio
 **mypy.**
 `pre-commit run mypy --all-files` finds type errors that the per-commit check (`--files`) does not find.
 
-**Pre-existing defect.**
-A failure is pre-existing only if you reproduce it on a worktree of the target version without MGDIS commits (`git worktree add --detach ../superset-<X.Y>-upstream upstream/<X.Y>`).
-Report a pre-existing defect to the upstream.
+**Upstream defect.**
+A failure is an upstream defect only if you reproduce it on a worktree of the target version without MGDIS commits (`git worktree add --detach ../superset-<X.Y>-upstream upstream/<X.Y>`).
+Report an upstream defect to the upstream.
 A fix in the fork adds one more line to apply again at each upgrade.
 
 **Revert test.**
 A test protects an MGDIS commit only if the test fails when the commit is not there.
-In a temporary worktree, for each MGDIS commit that has a test:
+In a temporary worktree, run these commands for each MGDIS commit that has a test.
 
 ```bash
 git worktree add --detach ../superset-revert upgrade/<X.Y>
@@ -95,7 +100,7 @@ A conflict during the revert shows that other MGDIS commits depend on this commi
 If the upgrade loses this commit, the commits that depend on it break, and the loss becomes visible.
 
 **Control diff.**
-Compare the files that the MGDIS commits change, before and after the upgrade:
+These commands compare the files that the MGDIS commits change, before and after the upgrade.
 
 ```bash
 git diff --name-only <old base> origin/<A.B>-mgdis | sort > /tmp/delta-before.txt
@@ -105,3 +110,8 @@ comm -3 /tmp/delta-before.txt /tmp/delta-after.txt
 
 Each line has one of these explanations: a dropped, reduced or withdrawn commit, or a file that the upstream moved.
 A line without an explanation shows an MGDIS commit that the upgrade lost.
+
+**Manual tests.**
+Write a manual test scenario for each MGDIS commit that changes a visible behavior.
+Use the data of `superset load-examples`, so that each developer can do the scenario again.
+The `Checks` section of the upgrade log gives each scenario and its result.

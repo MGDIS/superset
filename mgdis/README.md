@@ -46,5 +46,5 @@ Write the documentation in the repository language, which is the language of the
 
 ## Private data
 
-The repository is public.
-The private data (deployment, instances, customers, permission matrix) is in the GitLab project `data-platform/superset`.
+The repository is public, so its files contain only technical facts.
+The private data is in the private supplement of each upgrade: see [`GLOSSARY.md`](GLOSSARY.md).

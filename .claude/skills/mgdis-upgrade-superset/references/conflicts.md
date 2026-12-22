@@ -5,7 +5,7 @@ At each conflict stop, the commit in progress is `REBASE_HEAD`.
 
 ## Before you resolve a `UU` file
 
-Compare the working tree file with each stage of the index:
+This command compares the working tree file with each stage of the index.
 
 ```bash
 for stage in 1 2 3; do git show :$stage:<file> | diff -q - <file> > /dev/null && echo "same as stage $stage"; done
@@ -41,7 +41,9 @@ First, align the commit with the target version: same label, same structure.
 Change the test, in the same MGDIS commit, only when the MGDIS behavior is intentionally different, and write why.
 
 **`.po` files.**
+Do not replay the `.po` files as they are.
 Start from the `.po` file of the target version, and apply only the MGDIS strings again.
+`git diff <old base> origin/<A.B>-mgdis -- superset/translations/fr/` gives these strings.
 `msgfmt --check-format` can show errors in the unchanged `.po` file of the target version.
 Compare with this file before you link an error to the MGDIS commit.
 
@@ -63,10 +65,4 @@ This `down_revision` change is a change to an upstream file.
 Apply it again at each upgrade, and write it in the log.
 
 You can withdraw an MGDIS migration, with its commit, only if no production database is at its revision.
-Its tables then stay in the database, and no code reads them: the `Deployment` section of the log records it.
-
-## Fix a replayed commit
-
-- Last replayed commit (`HEAD`): `git commit --amend --no-edit --only -- <file>`, which does not change the files already in the index for the commit in progress.
-- Older commit: write the fix in the open points of the log.
-  Apply it with a `fixup` after the rebase.
+For the tables of this migration, see `deployment.md`.
