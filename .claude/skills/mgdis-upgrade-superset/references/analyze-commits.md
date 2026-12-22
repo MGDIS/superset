@@ -40,9 +40,13 @@ The manual analysis decides.
    ```
    An MGDIS commit that uses a removed or renamed concept (role, feature flag, column, model) is probably a withdrawn commit.
 5. Find the dependencies: when you withdraw a commit, also withdraw the MGDIS commits that depend on it.
-6. Before you drop a commit, show the target version code that covers it.
+6. Before you drop a commit, or remove a part of a commit, show the target version code that does the same thing.
+   An upstream change in the same lines is not enough: the upstream can remove a check that the MGDIS commit changes.
    If possible, write a test that fails without this code and passes with it.
-7. Write the outcome and the reason in the upgrade log, with the upstream PR if it exists.
+7. If the target version contains the code of an MGDIS commit but not its tests, the commit is a reduced commit.
+   Keep the tests that the target version does not have.
+8. Write the outcome and the reason in the upgrade log, with the upstream PR if it exists.
+   Write the outcome with one of these terms: `replayed`, `replayed with adaptation`, `reduced`, `dropped`, `withdrawn`.
    For an upstream backport that we keep, also write the upstream branches that contain the fix: `git branch -r --contains <upstream sha>`.
    A later upgrade drops this commit when its target version contains the fix.
 

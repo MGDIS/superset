@@ -42,7 +42,8 @@ git diff <old base> upstream/<X.Y> -- .github/workflows/docker.yml .github/workf
 ```
 
 A workflow that MGDIS deleted and that the upstream changed stays deleted (`git rm`).
-Also delete a new upstream workflow that publishes for the Apache project, and write it in the upgrade log.
+Also delete a new upstream workflow that publishes for the Apache project, except when GitHub skips its jobs on the fork.
+Write each new upstream workflow in the upgrade log, deleted or kept.
 
 Items to check in the target version:
 - the list of image presets: MGDIS builds `lean` and `dev` on the branches, and the release presets on the tags, never the full image;
