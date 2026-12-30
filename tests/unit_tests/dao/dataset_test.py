@@ -15,6 +15,7 @@
 # specific language governing permissions and limitations
 # under the License.
 
+from pytest_mock import MockerFixture
 from sqlalchemy.orm.session import Session
 
 from superset.daos.dataset import DatasetDAO
@@ -131,6 +132,7 @@ def test_override_columns_rename_flushes_delete_before_insert(
 
 
 def test_override_columns_keeps_metadata_when_payload_omits_it(
+    mocker: MockerFixture,
     session: Session,
 ) -> None:
     from superset import db
@@ -142,7 +144,11 @@ def test_override_columns_keeps_metadata_when_payload_omits_it(
     table = SqlaTable(table_name="ov_t3", schema="main", database=database)
     table.columns = [
         TableColumn(
-            column_name="a", verbose_name="Label A", description="d", groupby=False
+            column_name="a",
+            verbose_name="Label A",
+            description="d",
+            groupby=False,
+            filterable=False,
         )
     ]
     db.session.add_all([database, table])
@@ -153,9 +159,17 @@ def test_override_columns_keeps_metadata_when_payload_omits_it(
         [{"column_name": "a", "type": "INTEGER", "is_dttm": False}],
         override_columns=True,
     )
+    mocker.patch.object(
+        SqlaTable,
+        "external_metadata",
+        return_value=[{"column_name": "a", "type": "INTEGER", "is_dttm": False}],
+    )
+    mocker.patch.object(Database, "get_metrics", return_value=[])
+    table.fetch_metadata()
     db.session.flush()
     col = db.session.query(TableColumn).filter_by(table_id=table.id).one()
     assert col.verbose_name == "Label A"
     assert col.description == "d"
     assert col.groupby is False
+    assert col.filterable is False
     assert col.type == "INTEGER"

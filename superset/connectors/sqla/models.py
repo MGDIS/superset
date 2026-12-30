@@ -1879,8 +1879,10 @@ class SqlaTable(
                     results.modified.append(col["column_name"])
                 new_column.type = col["type"]
                 new_column.expression = ""
-            new_column.groupby = True
-            new_column.filterable = True
+            if new_column.groupby is None:
+                new_column.groupby = True
+            if new_column.filterable is None:
+                new_column.filterable = True
             columns.append(new_column)
             if not any_date_col and new_column.is_temporal:
                 any_date_col = col["column_name"]
